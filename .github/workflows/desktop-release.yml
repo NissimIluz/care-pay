@@ -52,7 +52,7 @@ jobs:
 
   build-mac:
     name: Build CarePay-macOS.zip
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7
@@ -106,7 +106,7 @@ jobs:
             Download the file for your computer and open it.
 
             Windows: double-click CarePay-Windows.exe. If SmartScreen appears, choose More info, then Run anyway.
-            Mac (Apple silicon): unzip CarePay-macOS.zip, then double-click Start CarePay.command. If macOS blocks it, Control-click the file and choose Open.
+            Mac: unzip CarePay-macOS.zip, then double-click Start CarePay.command. This build is Intel. An Apple silicon Mac runs it with Rosetta, and macOS offers to install Rosetta if it is missing. If macOS blocks the file, Control-click it and choose Open.
 
             CarePay opens in the browser. The database stays on this computer. Close the CarePay window to stop.
             If the Mac file is missing, GitHub had no Mac runner available for that build. The Windows file is still published.

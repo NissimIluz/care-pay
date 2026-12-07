@@ -25,12 +25,13 @@ the browser. The database is a SQLite file on that computer.
 | Computer | Download |
 |----------|----------|
 | Windows | [CarePay-Windows.exe](https://github.com/NissimIluz/care-pay/releases/latest/download/CarePay-Windows.exe) |
-| Mac (Apple silicon) | [CarePay-macOS.zip](https://github.com/NissimIluz/care-pay/releases/latest/download/CarePay-macOS.zip) |
+| Mac | [CarePay-macOS.zip](https://github.com/NissimIluz/care-pay/releases/latest/download/CarePay-macOS.zip) |
 
 On Windows, double-click the file. If SmartScreen appears, choose More info, then Run anyway.
 
-On a Mac, unzip the file and double-click `Start CarePay.command`. If macOS blocks it,
-Control-click the file and choose Open.
+On a Mac, unzip the file and double-click `Start CarePay.command`. The file is an Intel
+build. An Apple silicon Mac runs it with Rosetta, and macOS offers to install Rosetta if
+it is missing. If macOS blocks the file, Control-click it and choose Open.
 
 Close the CarePay window to stop. Records are kept in a CarePay folder under the user
 account (`%LOCALAPPDATA%\CarePay` on Windows, `~/Library/Application Support/CarePay` on a

@@ -80,6 +80,8 @@ here.
 
 | D43 | 2026-12-07 | **The README restates the MIT warranty and liability disclaimer in plain language.** Use is at the user's own risk. The authors are not liable for claims or damage arising from use or from relying on the figures. No separate disclaimer is added. The legal wording stays the MIT text in `LICENSE`. | The user asked whether the README should also say that use is at the user's risk under the MIT license. |
 
+| D44 | 2026-12-07 | **The Mac download is built on GitHub's Intel macOS runner.** `macos-latest` is Apple silicon, and those hosted runners are often never assigned, which cancels the job. The workflow uses `macos-15-intel` instead. The zip runs natively on an Intel Mac and on Apple silicon through Rosetta. This replaces the Apple silicon build named in D40. | The desktop workflow failed because GitHub could not acquire a macOS arm64 runner. |
+
 > How to use this log: when a change embodies a real decision, add a row here in the same
 > change. When a decision resolves an open question, remove it from
 > [open questions](09-open-questions.md) and record it here.
