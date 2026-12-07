@@ -1,0 +1,3 @@
+start.py text eol=lf
+start.command text eol=lf
+start.bat text eol=crlf

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="{{ locale }}" dir="{{ text_dir }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ report.title }} - {{ report.employee_name }} - {{ report.period }}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Segoe UI", "Nirmala UI", Arial, sans-serif; color: #172033; margin: 24px auto; padding: 0 24px; max-width: 1400px; font-size: 13px; }
+    h1 { font-size: 25px; margin-bottom: 6px; }
+    h2 { font-size: 17px; margin: 24px 0 10px; }
+    h3 { font-size: 14px; }
+    p { line-height: 1.5; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 14px; }
+    th, td { padding: 8px; border-bottom: 1px solid #cbd5e1; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+    thead th { background: #f1f5f9; font-size: 11px; text-transform: uppercase; }
+    .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; direction: ltr; }
+    .summary { background: #f1f5f9; font-weight: bold; }
+    .child td:first-child { padding-inline-start: 20px; }
+    .subtle { color: #526077; font-size: 11px; }
+    .method th { padding-inline-start: 22px; font-weight: normal; }
+    .note { padding: 10px 14px; background: #fff7dc; border-inline-start: 3px solid #e5b547; }
+    .toolbar { padding: 12px 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    button { border: 0; border-radius: 5px; background: #2563eb; color: white; padding: 10px 16px; cursor: pointer; }
+    .languages { display: flex; gap: 6px; margin-inline-start: auto; }
+    .languages a { border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; color: #172033; padding: 8px 12px; text-decoration: none; }
+    .languages a[aria-current="page"] { background: #2563eb; border-color: #2563eb; color: #fff; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; }
+    dt { font-weight: bold; } dd { margin: 0; overflow-wrap: anywhere; }
+    .pay-lines { margin: 8px 0 14px; }
+    .pay-line { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 8px 2px; border-bottom: 1px solid #e2e8f0; }
+    .pay-name { font-weight: 650; }
+    .pay-facts { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    .pay-amt { font-weight: 650; white-space: nowrap; }
+    .pay-left { background: #eef5ff; margin-top: 8px; padding: 10px 12px; border: 1px solid #b6d0f5; border-radius: 6px; }
+    .audit { font-size: 11px; }
+    @page { size: A4 landscape; margin: 12mm; }
+    @media print {
+      body { max-width: none; margin: 0; padding: 0; font-size: 10px; }
+      .toolbar { display: none; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; }
+      h2, h3 { break-after: avoid; }
+      th, td { padding: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" onclick="window.print()">{{ text.print }}</button>
+    <span>{{ text.print_hint_report }}</span>
+    <nav class="languages" aria-label="{{ text.language }}">
+      <a href="?lang=en" lang="en"{% if locale == "en" %} aria-current="page"{% endif %}>English</a>
+      <a href="?lang=he" lang="he"{% if locale == "he" %} aria-current="page"{% endif %}>עברית</a>
+      <a href="?lang=hi" lang="hi"{% if locale == "hi" %} aria-current="page"{% endif %}>हिन्दी</a>
+    </nav>
+  </div>
+  <header>
+    <h1>{{ report.title }}</h1>
+    <p><strong>{{ report.employee_name }}</strong> | {{ text.period }}: {{ report.period }} | {{ text.status }}: {{ report.sheet_status }}</p>
+    <p>{{ text.work_start_date }}: {{ report.work_start_date }} | {{ text.obligated_days }}: {{ report.obligated_days }} {{ text.of }} {{ report.days_in_month }}</p>
+    {% if report.overdue %}<p class="note">{{ text.overdue }}</p>{% endif %}
+  </header>
+  <h2>{{ text.totals_by_payee }}</h2>
+  <table>
+    <thead><tr><th>{{ text.payee_method }}</th><th class="num">{{ text.to_pay }}</th><th class="num">{{ text.paid }}</th><th class="num">{{ text.remaining }}</th></tr></thead>
+    {% for total in report.totals %}
+    <tbody>
+      <tr class="summary"><th scope="row">{{ payees[total.payee] }}</th><td class="num">{{ total.to_pay | money }}</td><td class="num">{{ total.paid | money }}</td><td class="num">{{ total.remaining | money }}</td></tr>
+      {% for method in total.by_method %}
+      <tr class="method"><th scope="row">{{ methods.get(method.payment_method, text.not_selected) }}</th><td class="num">{{ method.to_pay | money }}</td><td class="num">{{ method.paid | money }}</td><td class="num">{{ method.remaining | money }}</td></tr>
+      {% endfor %}
+      {% if total.deduction_adjustment != '0.00' %}
+      <tr class="method"><th scope="row">{{ text.employee_deductions }}</th><td class="num">{{ total.deduction_adjustment | money }}</td><td class="num">0.00</td><td class="num">{{ total.deduction_adjustment | money }}</td></tr>
+      {% endif %}
+    </tbody>
+    {% endfor %}
+  </table>
+  <p class="subtle">{{ text.net_of_insurance }}</p>
+  <h2>{{ text.payment_to_employee }}</h2>
+  {% include "employee_settlement.html" %}
+  <p class="subtle">{{ text.transfer_note }}{% if report.transfers.deduction_exceeds_transfer %}{{ text.transfer_exceeds }}{% endif %}</p>
+  {% if report.transfers.banks %}
+  {% for bank in report.transfers.banks %}
+  <dl>
+    <dt>{{ text.bank }}</dt><dd>{{ bank.bank_name or '-' }}</dd>
+    <dt>{{ text.bank_code }}</dt><dd>{{ bank.bank_code or '-' }}</dd>
+    <dt>{{ text.branch }}</dt><dd>{{ bank.branch_number or '-' }}</dd>
+    <dt>{{ text.account }}</dt><dd>{{ bank.account_number or '-' }}</dd>
+    <dt>{{ text.account_holder }}</dt><dd>{{ bank.account_holder_name or '-' }}</dd>
+  </dl>
+  {% endfor %}
+  {% else %}
+  <p>{{ text.no_bank }}</p>
+  {% endif %}
+  {% if report.internal %}
+  <h2>{{ text.other_payees_heading }}</h2>
+  <table>
+    <thead><tr><th>{{ text.payee }}</th><th class="num">{{ text.amount_to_transfer_ils }}</th></tr></thead>
+    <tbody>
+      {% for item in report.transfers.other_payees %}
+      <tr><th scope="row">{{ payees[item.payee] }}</th><td class="num">{{ item.amount | money }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="subtle">{{ text.other_payees_note }}</p>
+  {% endif %}
+  <h2>{{ text.payment_details }}</h2>
+  <p class="subtle">{{ text.payment_details_note }}</p>
+  <table>
+    <thead><tr><th>{{ text.component_unit }}</th><th>{{ text.payee }}</th><th class="num">{{ text.amount }}</th><th>{{ text.status }}</th><th>{{ text.method }}</th><th>{{ text.reference }}</th><th>{{ text.cash_date }}</th>{% if report.internal %}<th>{{ text.paid_at }}</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for row in report.rows %}
+      <tr class="{% if row.is_summary %}summary{% elif row.is_child %}child{% endif %}">
+        <td>{{ row.name }}<div class="subtle">{{ row.unit }}</div>{% if row.deduction != '0.00' %}<div class="subtle">{{ text.employee_share }}: {{ row.deduction | money }} {{ text.ils }}</div>{% endif %}</td>
+        <td>{{ row.payee }}</td><td class="num">{{ row.amount | money }}</td><td>{{ row.status }}</td><td>{{ row.method }}</td>
+        <td>{{ row.reference or '-' }}</td><td>{{ row.cash_date or '-' }}</td>
+        {% if report.internal %}<td>{{ row.audit.paid_at or '-' }}</td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if report.shabbat_billing and report.shabbat_billing.needs_explanation %}
+  <p class="note">{{ report.shabbat_billing.explanation }}</p>
+  {% endif %}
+  {% if report.internal %}
+  <h2>{{ text.audit_heading }}</h2>
+  <table class="audit">
+    <thead><tr><th>{{ text.component_unit }}</th><th>{{ text.units }}</th><th>{{ text.required_minimum }}</th><th>{{ text.unit_rate }}</th><th>{{ text.employee_deduction }}</th><th>{{ text.transfer_reference }}</th><th>{{ text.cash_reference }}</th><th>{{ text.cash_date }}</th><th>{{ text.payment_status }}</th></tr></thead>
+    <tbody>
+      {% for row in report.rows %}
+      <tr><td>{{ row.name }}<div class="subtle">{{ row.unit }}</div><div class="subtle">ID: {{ row.id }}</div></td><td>{{ row.audit.units or '-' }}</td><td>{{ row.audit.minimum_units or '-' }}</td><td>{{ row.audit.unit_rate or '-' }}</td><td>{{ row.audit.employee_deduction }}</td><td>{{ row.audit.reference or '-' }}</td><td>{{ row.audit.cash_reference or '-' }}</td><td>{{ row.audit.cash_payment_date or '-' }}</td><td>{{ row.status }}{% if row.is_summary %}{{ text.derived }}{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <h2>{{ text.period_detail }}</h2>
+  <p>{{ text.weekly_dates }} {% for demand in report.audit.weekly_demands %}{{ demand.date }}{% if not loop.last %}, {% endif %}{% else %}{{ text.none }}{% endfor %}</p>
+  <table>
+    <thead><tr><th>{{ text.eligible_shabbat }}</th><th>{{ text.selected }}</th><th>{{ text.stored_rate }}</th></tr></thead>
+    <tbody>{% for detail in report.audit.shabbat %}<tr><td>{{ detail.date }}</td><td>{{ text.yes if detail.is_selected else text.no }}</td><td>{{ detail.rate }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% if report.shabbat_billing %}<p>{{ text.selected_shabbatot }} {{ report.shabbat_billing.selected_count }} | {{ text.required_units }} {{ report.shabbat_billing.required_units }} | {{ text.billed_units }} {{ report.shabbat_billing.billed_units }}</p>{% endif %}
+  <h2>{{ text.validation }}</h2>
+  <p>{{ text.can_close }} {{ text.yes if report.audit.can_close else text.no }}</p>
+  <ul>{% for blocker in report.audit.blockers %}<li>{{ blocker.line }}: {{ blocker.reason }}</li>{% else %}<li>{{ text.no_blockers }}</li>{% endfor %}</ul>
+  <h2>{{ text.sheet_record }}</h2>
+  <dl><dt>{{ text.employee_id }}</dt><dd>{{ report.audit.employee_id }}</dd><dt>{{ text.sheet_id }}</dt><dd>{{ report.audit.sheet_id }}</dd><dt>{{ text.created_at }}</dt><dd>{{ report.audit.created_at or '-' }}</dd><dt>{{ text.updated_at }}</dt><dd>{{ report.audit.updated_at or '-' }}</dd><dt>{{ text.closed_at }}</dt><dd>{{ report.audit.closed_at or '-' }}</dd></dl>
+  <h2>{{ text.bank_accounts }}</h2>
+  {% if report.audit.banks %}
+  {% for bank in report.audit.banks %}
+  <dl><dt>{{ text.bank }}</dt><dd>{{ bank.bank_name or '-' }}</dd><dt>{{ text.bank_code }}</dt><dd>{{ bank.bank_code or '-' }}</dd><dt>{{ text.branch }}</dt><dd>{{ bank.branch_number or '-' }}</dd><dt>{{ text.account }}</dt><dd>{{ bank.account_number or '-' }}</dd><dt>{{ text.account_holder }}</dt><dd>{{ bank.account_holder_name or '-' }}</dd></dl>
+  {% endfor %}
+  {% else %}<p>{{ text.no_bank }}</p>{% endif %}
+  {% endif %}
+</body>
+</html>

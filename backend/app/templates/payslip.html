@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="{{ locale }}" dir="{{ text_dir }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ report.title }} - {{ report.employee_name }} - {{ report.period }}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Segoe UI", "Nirmala UI", Arial, sans-serif; color: #172033; margin: 24px auto; padding: 0 24px; max-width: 820px; font-size: 13px; }
+    h1 { font-size: 25px; margin-bottom: 6px; }
+    h2 { font-size: 17px; margin: 24px 0 10px; }
+    p { line-height: 1.5; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 14px; }
+    th, td { padding: 8px; border-bottom: 1px solid #cbd5e1; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+    thead th { background: #f1f5f9; font-size: 11px; text-transform: uppercase; }
+    .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; direction: ltr; }
+    tfoot th, tfoot td { background: #f1f5f9; font-weight: bold; border-top: 2px solid #94a3b8; }
+    .subtle { color: #526077; font-size: 11px; }
+    .net { margin: 18px 0; padding: 14px 18px; background: #eef5ff; border: 1px solid #b6d0f5; border-radius: 6px; display: flex; justify-content: space-between; align-items: baseline; }
+    .net strong { font-size: 20px; }
+    .note { padding: 10px 14px; background: #fff7dc; border-inline-start: 3px solid #e5b547; }
+    .toolbar { padding: 12px 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    button { border: 0; border-radius: 5px; background: #2563eb; color: white; padding: 10px 16px; cursor: pointer; }
+    .languages { display: flex; gap: 6px; margin-inline-start: auto; }
+    .languages a { border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; color: #172033; padding: 8px 12px; text-decoration: none; }
+    .languages a[aria-current="page"] { background: #2563eb; border-color: #2563eb; color: #fff; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; }
+    dt { font-weight: bold; } dd { margin: 0; overflow-wrap: anywhere; }
+    .pay-lines { margin: 8px 0 14px; }
+    .pay-line { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 8px 2px; border-bottom: 1px solid #e2e8f0; }
+    .pay-name { font-weight: 650; }
+    .pay-facts { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    .pay-amt { font-weight: 650; white-space: nowrap; }
+    .pay-left { background: #eef5ff; margin-top: 8px; padding: 10px 12px; border: 1px solid #b6d0f5; border-radius: 6px; }
+    @page { size: A4 portrait; margin: 14mm; }
+    @media print {
+      body { max-width: none; margin: 0; padding: 0; font-size: 11px; }
+      .toolbar { display: none; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; }
+      h2 { break-after: avoid; }
+      th, td { padding: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" onclick="window.print()">{{ text.print }}</button>
+    <span>{{ text.print_hint_payslip }}</span>
+    <nav class="languages" aria-label="{{ text.language }}">
+      <a href="?lang=en" lang="en"{% if locale == "en" %} aria-current="page"{% endif %}>English</a>
+      <a href="?lang=he" lang="he"{% if locale == "he" %} aria-current="page"{% endif %}>עברית</a>
+      <a href="?lang=hi" lang="hi"{% if locale == "hi" %} aria-current="page"{% endif %}>हिन्दी</a>
+    </nav>
+  </div>
+  <header>
+    <h1>{{ report.title }}</h1>
+    <p><strong>{{ report.employee_name }}</strong> | {{ text.period }}: {{ report.period }} | {{ text.status }}: {{ report.sheet_status }}</p>
+    <p>{{ text.work_start_date }}: {{ report.work_start_date }} | {{ text.obligated_days }}: {{ report.obligated_days }} {{ text.of }} {{ report.days_in_month }}</p>
+    <p class="subtle">{{ text.courtesy }}</p>
+    {% if report.overdue %}<p class="note">{{ text.overdue }}</p>{% endif %}
+  </header>
+
+  <h2>{{ text.earnings }}</h2>
+  <table>
+    <thead><tr><th>{{ text.component }}</th><th class="num">{{ text.quantity }}</th><th class="num">{{ text.amount }}</th></tr></thead>
+    <tbody>
+      {% for item in report.earnings %}
+      <tr>
+        <td>{{ item.name }}</td>
+        <td class="num">{% if item.units %}{{ item.units }} x {{ item.unit_rate | money }}{% else %}-{% endif %}</td>
+        <td class="num">{{ item.amount | money }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="subtle">{{ text.no_earnings }}</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><th scope="row">{{ text.gross_pay }}</th><td></td><td class="num">{{ report.gross | money }}</td></tr></tfoot>
+  </table>
+
+  <h2>{{ text.deductions }}</h2>
+  <table>
+    <thead><tr><th>{{ text.component }}</th><th class="num">{{ text.amount }}</th></tr></thead>
+    <tbody>
+      {% for item in report.deductions %}
+      <tr><td>{{ item.name }} - {{ text.employee_share_suffix }}</td><td class="num">{{ item.amount | money }}</td></tr>
+      {% else %}
+      <tr><td colspan="2" class="subtle">{{ text.no_deductions }}</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><th scope="row">{{ text.total_deductions }}</th><td class="num">{{ report.deductions_total | money }}</td></tr></tfoot>
+  </table>
+
+  <div class="net">
+    <span>{{ text.net_pay }}</span>
+    <strong>{{ report.net | money }} {{ text.ils }}</strong>
+  </div>
+  <p class="subtle">{{ text.net_note }}</p>
+
+  <h2>{{ text.payment_to_employee }}</h2>
+  {% include "employee_settlement.html" %}
+  <p class="subtle">{{ text.payslip_transfer_note }}{% if report.transfers.deduction_exceeds_transfer %}{{ text.transfer_exceeds }}{% endif %}</p>
+  {% if report.transfers.banks %}
+  {% for bank in report.transfers.banks %}
+  <dl>
+    <dt>{{ text.bank }}</dt><dd>{{ bank.bank_name or '-' }}</dd>
+    <dt>{{ text.bank_code }}</dt><dd>{{ bank.bank_code or '-' }}</dd>
+    <dt>{{ text.branch }}</dt><dd>{{ bank.branch_number or '-' }}</dd>
+    <dt>{{ text.account }}</dt><dd>{{ bank.account_number or '-' }}</dd>
+    <dt>{{ text.account_holder }}</dt><dd>{{ bank.account_holder_name or '-' }}</dd>
+  </dl>
+  {% endfor %}
+  {% else %}
+  <p>{{ text.no_bank }}</p>
+  {% endif %}
+
+  {% if report.contributions %}
+  <h2>{{ text.employer_remittances }}</h2>
+  <table>
+    <thead><tr><th>{{ text.payee }}</th><th class="num">{{ text.amount_ils }}</th></tr></thead>
+    <tbody>
+      {% for item in report.contributions %}
+      <tr><th scope="row">{{ payees[item.payee] }}</th><td class="num">{{ item.amount | money }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="subtle">{{ text.employer_note }}</p>
+  {% endif %}
+</body>
+</html>

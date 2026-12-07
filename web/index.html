@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CarePay</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("carepay.locale");
+          var nav = (navigator.language || "").toLowerCase();
+          var locale = saved || (nav.indexOf("he") === 0 ? "he" : nav.indexOf("hi") === 0 ? "hi" : "en");
+          if (locale !== "he" && locale !== "hi" && locale !== "en") locale = "en";
+          document.documentElement.lang = locale;
+          document.documentElement.dir = locale === "he" ? "rtl" : "ltr";
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

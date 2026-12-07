@@ -1,0 +1,38 @@
+<div class="pay-lines">
+  {% if report.transfers.cash %}
+  <div class="pay-line">
+    <span class="pay-name">{{ methods.cash }}</span>
+    <span class="pay-facts">
+      <span>{{ text.required }} <b class="num">{{ report.transfers.cash.to_pay | money }}</b></span>
+      <span>{{ text.paid }} <b class="num">{{ report.transfers.cash.paid | money }}</b></span>
+      {% if report.transfers.cash.remaining %}
+      <span>{{ text.remaining }} <b class="num">{{ report.transfers.cash.remaining | money }}</b></span>
+      {% endif %}
+    </span>
+  </div>
+  {% endif %}
+  {% if report.transfers.check %}
+  <div class="pay-line">
+    <span class="pay-name">{{ methods.check }}</span>
+    <span class="pay-facts">
+      <span>{{ text.required }} <b class="num">{{ report.transfers.check.to_pay | money }}</b></span>
+      <span>{{ text.paid }} <b class="num">{{ report.transfers.check.paid | money }}</b></span>
+      {% if report.transfers.check.remaining %}
+      <span>{{ text.remaining }} <b class="num">{{ report.transfers.check.remaining | money }}</b></span>
+      {% endif %}
+    </span>
+  </div>
+  {% endif %}
+  {% for item in report.transfers.bank_transfers %}
+  <div class="pay-line">
+    <span class="pay-name">{{ text.bank_transfer_made }}{% if item.reference %} - {{ item.reference }}{% else %} - {{ text.no_reference }}{% endif %}</span>
+    <span class="pay-amt num">{{ item.amount | money }} {{ text.ils }}</span>
+  </div>
+  {% endfor %}
+  {% if report.transfers.show_bank_remaining %}
+  <div class="pay-line pay-left">
+    <span class="pay-name">{{ text.bank_remaining }}</span>
+    <span class="pay-amt num">{{ report.transfers.employee_amount | money }} {{ text.ils }}</span>
+  </div>
+  {% endif %}
+</div>

@@ -1,0 +1,28 @@
+# Optional PostgreSQL. The default local database is the SQLite file data/carepay.db.
+# start.py does not use this file. Use it only when DATABASE_URL should be PostgreSQL.
+#
+# Usage:
+#   docker compose up -d db
+# Connection string:
+#   postgresql+psycopg://carepay:carepay@localhost:5432/carepay
+
+services:
+  db:
+    image: postgres:16
+    container_name: carepay-db
+    environment:
+      POSTGRES_USER: carepay
+      POSTGRES_PASSWORD: carepay
+      POSTGRES_DB: carepay
+    ports:
+      - "5432:5432"
+    volumes:
+      - carepay_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carepay -d carepay"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  carepay_pgdata:
